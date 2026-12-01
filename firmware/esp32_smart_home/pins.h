@@ -15,8 +15,6 @@
 // Rain sensor module digital output (DO LOW = wet on FC-37 / YL-83)
 #define RAIN_SENSOR_PIN 4
 
-// Fan relay module IN (most boards: LOW = relay on)
-#define FAN_RELAY_PIN 13
 
 // Flame sensor digital output
 #define FLAME_SENSOR_PIN 34

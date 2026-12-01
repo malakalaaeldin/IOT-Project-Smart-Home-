@@ -1,12 +1,11 @@
-/// Team members and the hardware module each one built.
+/// Team members and the hardware module each one built
+/// (full split: docs/TEAM.md).
 ///
-/// The project requires every student's module (card, controls, alerts) to be
-/// identifiable in the app. Replace these placeholders with your real names.
+/// Every student's module card in the app shows its owner.
 class Team {
-  static const garage = 'Student 1';
-  static const clothesLine = 'Student 2';
-  static const fireAlarm = 'Student 3';
-  static const fan = 'Student 4';
-  static const lights = 'Student 5';
-  static const mobileApp = 'Student 6';
+  static const garage = 'Mohamed Elbassat';
+  static const clothesLine = 'Rokayya Aly';
+  static const fireAlarm = 'Ahmed';
+  static const lights = 'Malak Alaaeldin';
+  static const mobileApp = 'All four (each built their own section)';
 }

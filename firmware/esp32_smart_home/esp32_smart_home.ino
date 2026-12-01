@@ -5,7 +5,6 @@
  * Devices:
  *   - Garage door servo + HC-SR04 ultrasonic (auto-open when a car is close)
  *   - Window/roof servo + rain sensor (closes automatically when it rains)
- *   - Fan on a relay module (controlled from the mobile app)
  *   - 3 general control lights (LEDs), flame sensor + buzzer
  *
  * Libraries (Arduino Library Manager):
@@ -17,8 +16,8 @@
  *   2. Board: ESP32 Dev Module · Serial 115200
  *
  * Firebase layout (/smartHome):
- *   commands/{garageOpen, windowOpen, fanOn, led1..led3, autoMode, silenceBuzzer}  <- apps write
- *   garage/{open, autoMode, distanceCm}, window/{open, raining}, fan/{on},
+ *   commands/{garageOpen, windowOpen, led1..led3, autoMode, silenceBuzzer}  <- apps write
+ *   garage/{open, autoMode, distanceCm}, window/{open, raining},
  *   lights/{led1..led3}, fire/{detected, buzzerOn}, status/{online, wifiRssi, lastSeen} <- ESP32 writes
  *
  * How it stays responsive (why the unit tests worked but the full system didn't):
@@ -30,7 +29,7 @@
  *
  * Debugging (Serial Monitor 115200, type a letter + Enter):
  *   h help | r health report now | v live sensor readings on/off | f fetch commands now
- *   g garage open/close | w window open/close | n fan on/off | 1-3 toggle a light
+ *   g garage open/close | w window open/close | 1-3 toggle a light
  *   b buzzer beep test | a garage auto mode on/off
  */
 
@@ -61,7 +60,7 @@
 #define GARAGE_SERVO_PIN 19
 #define WINDOW_SERVO_PIN 23   // was the front-door servo
 #define RAIN_SENSOR_PIN 4     // rain plate / module DO (was the IR sensor)
-#define FAN_RELAY_PIN 13      // relay module IN
+// GPIO 13 is free (the fan was removed)
 #define FLAME_SENSOR_PIN 34
 #define BUZZER_PIN 25
 #define LED1_PIN 26
@@ -71,7 +70,6 @@
 
 // ---- Hardware options (tested with the unit-test sketches) ----
 const bool RAIN_ACTIVE_LOW = true;        // rain plate: water pulls the pin LOW
-const bool FAN_RELAY_ACTIVE_LOW = true;   // most relay boards: IN LOW = ON
 const bool FLAME_ACTIVE_LOW = false;      // our flame module: DO HIGH = flame
 const bool BUZZER_ACTIVE_LOW = false;     // 2-pin active buzzer: HIGH = sound
 
@@ -118,7 +116,6 @@ String basePath = "/smartHome";
 bool garageOpen = false;
 bool windowOpen = false;
 bool raining = false;
-bool fanOn = false;
 bool autoMode = true;
 bool fireDetected = false;
 bool buzzerOn = false;
@@ -136,10 +133,10 @@ bool flameReading = false;
 unsigned long flameChangedAt = 0;
 
 // ---- Commands: last value seen (a command acts only when its value changes) ----
-const char *COMMAND_KEYS[] = {"garageOpen", "windowOpen", "fanOn", "led1", "led2",
+const char *COMMAND_KEYS[] = {"garageOpen", "windowOpen", "led1", "led2",
                               "led3", "silenceBuzzer", "autoMode"};
-const int N_COMMANDS = 8;
-bool lastCmd[N_COMMANDS] = {false, false, false, false, false, false, false, true};
+const int N_COMMANDS = 7;
+bool lastCmd[N_COMMANDS] = {false, false, false, false, false, false, true};
 
 // ---- Cloud / debug state ----
 bool firebaseStarted = false;
@@ -247,14 +244,6 @@ void setWindow(bool open, bool fromCommand, const char *why) {
   if (!fromCommand) syncCommand("windowOpen", open);
 }
 
-void setFan(bool on, const char *why) {
-  fanOn = on;
-  bool level = FAN_RELAY_ACTIVE_LOW ? !on : on;
-  digitalWrite(FAN_RELAY_PIN, level ? HIGH : LOW);
-  logt("FAN", "%s (relay pin %s) - %s", on ? "ON" : "OFF", level ? "HIGH" : "LOW", why);
-  fbSetBool("/fan/on", on);
-}
-
 void setLight(int idx, bool on, const char *why) {
   leds[idx] = on;
   digitalWrite(LED_PINS[idx], on ? HIGH : LOW);
@@ -306,8 +295,6 @@ void handleCommand(const String &key, bool value) {
     } else {
       setWindow(value, true, "app command");
     }
-  } else if (key == "fanOn") {
-    setFan(value, "app command");
   } else if (key.startsWith("led")) {
     int idx = key.substring(3).toInt() - 1;
     if (idx >= 0 && idx < N_LIGHTS) setLight(idx, value, "app command");
@@ -515,7 +502,6 @@ void startFirebase() {
   seed.set("garage/distanceCm", lastDistance > 0 ? lastDistance : 0);
   seed.set("window/open", windowOpen);
   seed.set("window/raining", raining);
-  seed.set("fan/on", fanOn);
   for (int i = 0; i < N_LIGHTS; i++) seed.set(String("lights/led") + (i + 1), leds[i]);
   seed.set("fire/detected", fireDetected);
   seed.set("fire/buzzerOn", buzzerOn);
@@ -659,9 +645,9 @@ void publishStatus() {
 // Debug output
 // =====================================================================
 void printState() {
-  logt("STATE", "garage %s (auto %s) dist %.1f cm | window %s, rain %s | fan %s",
+  logt("STATE", "garage %s (auto %s) dist %.1f cm | window %s, rain %s",
        garageOpen ? "OPEN" : "closed", autoMode ? "ON" : "OFF", lastDistance,
-       windowOpen ? "OPEN" : "closed", raining ? "YES" : "no", fanOn ? "ON" : "off");
+       windowOpen ? "OPEN" : "closed", raining ? "YES" : "no");
   logt("STATE", "lights %d%d%d | fire %s, buzzer %s%s", leds[0], leds[1], leds[2],
        fireDetected ? "YES" : "no", buzzerOn ? "ON" : "off", silenceBuzzer ? " (silenced)" : "");
 }
@@ -690,9 +676,9 @@ void printLive() {
   logt("LIVE", "ultrasonic %.1f cm | rain pin %d -> %s | flame pin %d -> %s",
        lastDistance, digitalRead(RAIN_SENSOR_PIN), readRain() ? "wet" : "dry",
        digitalRead(FLAME_SENSOR_PIN), readFlame() ? "FLAME" : "none");
-  logt("LIVE", "window servo %d deg (%s) | buzzer pin %d (%s) | fan relay pin %d",
+  logt("LIVE", "window servo %d deg (%s) | buzzer pin %d (%s)",
        windowServo.read(), windowOpen ? "open" : "closed", digitalRead(BUZZER_PIN),
-       buzzerOn ? "sounding" : "silent", digitalRead(FAN_RELAY_PIN));
+       buzzerOn ? "sounding" : "silent");
 }
 
 // Proves the buzzer and window servo are wired and powered, before Wi-Fi starts.
@@ -714,7 +700,7 @@ void selfTest() {
 void printHelp() {
   Serial.println();
   Serial.println("Commands: h help | r health | v live readings | f fetch commands");
-  Serial.println("          g garage | w window | n fan | 1-3 lights | b beep | a garage auto");
+  Serial.println("          g garage | w window | 1-3 lights | b beep | a garage auto");
   Serial.println();
 }
 
@@ -741,14 +727,10 @@ void handleSerial() {
         if (!windowOpen && raining) logt("WINDOW", "refused: raining");
         else setWindow(!windowOpen, false, "serial command");
         break;
-      case 'n':
-        setFan(!fanOn, "serial command");
-        syncCommand("fanOn", fanOn);
-        break;
       case '1': case '2': case '3': {
         int i = ch - '1';
         setLight(i, !leds[i], "serial command");
-        syncCommand(COMMAND_KEYS[3 + i], leds[i]);
+        syncCommand(COMMAND_KEYS[commandIndex(String("led") + (i + 1))], leds[i]);
         break;
       }
       case 'b':
@@ -777,7 +759,7 @@ void setup() {
   delay(500);
   Serial.println();
   Serial.println("=== Calm Hills Smart Home ESP32 ===");
-  Serial.println("Pins: TRIG=5 ECHO=18 GARAGE_SERVO=19 WINDOW_SERVO=23 RAIN=4 FAN_RELAY=13 "
+  Serial.println("Pins: TRIG=5 ECHO=18 GARAGE_SERVO=19 WINDOW_SERVO=23 RAIN=4 "
                  "FLAME=34 BUZZER=25 LIGHTS=26,27,32");
   logt("BOOT", "last reset: %s", resetReason());
   if (esp_reset_reason() == ESP_RST_BROWNOUT) {
@@ -790,13 +772,11 @@ void setup() {
   pinMode(RAIN_SENSOR_PIN, INPUT_PULLUP);  // bare 2-pin rain plate floats when dry
   pinMode(FLAME_SENSOR_PIN, INPUT);
   pinMode(BUZZER_PIN, OUTPUT);
-  pinMode(FAN_RELAY_PIN, OUTPUT);
   for (int i = 0; i < N_LIGHTS; i++) {
     pinMode(LED_PINS[i], OUTPUT);
     digitalWrite(LED_PINS[i], LOW);
   }
   digitalWrite(BUZZER_PIN, BUZZER_ACTIVE_LOW ? HIGH : LOW);        // buzzer silent
-  digitalWrite(FAN_RELAY_PIN, FAN_RELAY_ACTIVE_LOW ? HIGH : LOW);  // fan off
 
   garageServo.setPeriodHertz(50);
   windowServo.setPeriodHertz(50);

@@ -63,8 +63,6 @@ class ScheduleAction {
     ScheduleAction('garage_close', 'Close garage', 'garageOpen', false),
     ScheduleAction('clothes_open', 'Open clothes line', 'windowOpen', true),
     ScheduleAction('clothes_close', 'Close clothes line', 'windowOpen', false),
-    ScheduleAction('fan_on', 'Fan on', 'fanOn', true),
-    ScheduleAction('fan_off', 'Fan off', 'fanOn', false),
     ScheduleAction('light1_on', 'Light 1 on', 'led1', true),
     ScheduleAction('light1_off', 'Light 1 off', 'led1', false),
     ScheduleAction('light2_on', 'Light 2 on', 'led2', true),

@@ -4,7 +4,7 @@ Each folder is one Arduino sketch (open the `.ino` in the Arduino IDE).
 
 | Folder | Board | What it is |
 |--------|-------|------------|
-| `esp32_smart_home/` | ESP32 Dev Module | **Main system:** garage (ultrasonic + servo), clothes line (rain sensor + servo), fan relay, 3 general control lights, fire alarm (flame + buzzer). Connects to Firebase; controlled by the mobile app |
+| `esp32_smart_home/` | ESP32 Dev Module | **Main system:** garage (ultrasonic + servo), clothes line (rain sensor + servo), 3 general control lights, fire alarm (flame + buzzer). Connects to Firebase; controlled by the mobile app |
 | `street_lights_gate/` | Arduino Uno | **Street lights + entrance gate:** IR sensor, 2 street lights, servo gate, I2C LCD. Standalone |
 | `tests/rain_test/` | ESP32 | Rain sensor + clothes-line servo test |
 | `tests/flame_test/` | ESP32 | Flame sensor + buzzer test (finds the sensor/buzzer polarity) |

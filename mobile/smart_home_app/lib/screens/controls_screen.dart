@@ -134,11 +134,6 @@ class _ControlsScreenState extends State<ControlsScreen> {
               ),
             ),
             ModuleCard(
-              module: ModuleInfo.fan,
-              liveness: live,
-              child: _switch('fanOn', 'Fan on', s.fanOn, icon: Icons.mode_fan_off_outlined),
-            ),
-            ModuleCard(
               module: ModuleInfo.lights,
               liveness: live,
               child: Column(children: [

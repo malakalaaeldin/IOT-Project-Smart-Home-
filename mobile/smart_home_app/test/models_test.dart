@@ -12,7 +12,6 @@ void main() {
         'garage': {'open': true, 'autoMode': false, 'distanceCm': 42},
         'window': {'open': false, 'raining': true},
         'fire': {'detected': true, 'buzzerOn': true},
-        'fan': {'on': true},
         'lights': {'led1': true, 'led3': true, 'led4': true},
         'status': {'online': true, 'lastSeen': 1795600000000, 'wifiRssi': -60},
       }));
@@ -21,7 +20,6 @@ void main() {
       expect(s.garage.distanceCm, 42.0);
       expect(s.clothesLine.raining, isTrue);
       expect(s.fire.detected, isTrue);
-      expect(s.fanOn, isTrue);
       expect(s.lights, [true, false, true]); // led4 no longer exists
       expect(s.lightsOn, 2);
       expect(s.status.lastSeenMs, 1795600000000);

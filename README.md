@@ -10,7 +10,7 @@ ESP32S + Firebase Realtime Database + Flutter Android app + web dashboard.
 
 ```
 firmware/
-  esp32_smart_home/      main ESP32 firmware: garage, clothes line (rain), fan, 3 lights, fire alarm
+  esp32_smart_home/      main ESP32 firmware: garage, clothes line (rain), 3 general control lights, fire alarm
   street_lights_gate/    Arduino Uno module: IR sensor, street lights, servo gate, LCD
   tests/                 one-part test sketches (rain, flame, garage)
   legacy/                earlier versions, for reference
@@ -52,7 +52,7 @@ cd mobile\smart_home_app
 flutter run --dart-define-from-file=secrets.json
 ```
 
-`minSdk` is 24 (required by `flutter_tts`). The app asks for microphone permission the first time you tap the mic.
+`minSdk` is 24. The app asks for notification permission on first start (alerts).
 
 Or manually:
 
@@ -89,12 +89,12 @@ npx -y firebase-tools@latest deploy --only hosting,database --project calm-hills
 | Loading / empty / error / no-internet / device-offline states | `lib/widgets/state_views.dart` |
 | No hard-coded credentials | login screen; API key via `--dart-define-from-file` |
 | Each student's module section | module cards show the owner (`lib/config/team.dart`) |
-| **Bonus** push notifications (FCM) | `lib/services/notification_service.dart` + `functions/index.js` |
-| **Bonus** charts, dark mode, admin/user roles | History tab (fl_chart), Settings → Appearance, Settings → Users and roles |
-| **Bonus** scheduling | Automation → Schedules (ESP32 runs them on its NTP clock) |
-| **Bonus** history | History tab (`/smartHome/history`, one reading every 30 s) |
+| **Bonus** push notifications (FCM) — Mohamed | `lib/services/notification_service.dart` + `functions/index.js` |
+| **Bonus** history + charts — Rokayya | History tab (`/smartHome/history`, fl_chart) |
+| **Bonus** scheduling — Malak | Automation → Schedules (ESP32 runs them on its NTP clock) |
+| **Bonus** dark mode + user roles — Ahmed | Settings → Appearance, Settings → Users and roles |
 
-Edit `lib/config/team.dart` to put your names on the modules.
+Who built what: [`docs/TEAM.md`](docs/TEAM.md) (names also appear on the module cards, `lib/config/team.dart`).
 
 ### Firebase setup for the full feature set
 
@@ -103,13 +103,12 @@ Edit `lib/config/team.dart` to put your names on the modules.
 3. **First admin**: `npx firebase-tools database:set /users/<uid>/role --data '"admin"'` (uid from Authentication → Users). Admins can promote others in Settings.
 4. **Push notifications**: `cd functions && npm install && cd .. && npx firebase-tools deploy --only functions` (needs the Blaze plan; usage stays within the free tier).
 
-## Voice agent ("Hey Home")
+## Chat assistant
 
-Both apps include a voice agent. Speak (or type) commands like *"open the garage door"*, *"close the window"*, *"turn on the fan"* (mobile app only), *"turn on the porch and hall lights"*, *"silence the alarm"*, or ask *"is the garage open?"* / *"is there a fire?"*.
+The mobile app's Dashboard has a chat assistant (the web dashboard has a voice/typed desk). Type commands like *"open the garage door"*, *"close the clothes line"*, *"turn on lights 1 and 3"*, *"silence the alarm"*, or ask *"is the garage open?"* / *"is it raining?"*.
 
-- **Hybrid brain:** an offline command parser (`web/voice/parser.js`, `mobile/.../lib/voice/command_parser.dart`, kept in sync) handles direct commands instantly. Free-form requests ("it's getting dark outside, make the garden bright", "get the house ready for bed") go to an LLM on NVIDIA NIM (`nvidia/nemotron-3.5-lightning-30b-a3b`). The LLM must return JSON that matches a schema, and the app rejects any command key it doesn't recognise.
-- **Modes:** tap the mic (tap-to-talk), or switch on **hands-free**, which listens continuously and acts only on phrases starting with "Hey Home" (or "Home, …").
-- Every voice command is written to `/smartHome/voice/last`, so the web desk shows commands spoken on the phone.
+- **Hybrid brain:** an offline command parser (`web/voice/parser.js`, `mobile/.../lib/services/assistant/command_parser.dart`, kept in sync) handles direct commands instantly. Free-form requests ("it's getting dark, turn on a light", "get the house ready for bed") go to an LLM on NVIDIA NIM (`nvidia/nemotron-3.5-lightning-30b-a3b`). The LLM must return JSON that matches a schema, and the app rejects any command key it doesn't recognise.
+- Every command is logged to `/smartHome/voice/last`, so the web desk shows commands sent from the phone.
 
 ### API key (never commit it)
 

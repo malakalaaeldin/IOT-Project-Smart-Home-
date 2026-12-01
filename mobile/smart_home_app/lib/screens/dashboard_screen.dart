@@ -113,7 +113,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ? 'FIRE · buzzer ${s.fire.buzzerOn ? 'on' : 'silenced'}'
                     : 'No flame · buzzer off',
                 danger: s.fire.detected),
-            _summary(ModuleInfo.fan, live, s.fanOn ? 'On' : 'Off'),
             _summary(ModuleInfo.lights, live, '${s.lightsOn} of 3 on'),
           ],
         );

@@ -21,13 +21,6 @@ test("garage and clothes line", () => {
   assert.deepEqual(act("it's raining outside, close the clothes line"), { windowOpen: false });
 });
 
-test("fan is mobile-only on the web", () => {
-  const r = parseCommand("turn on the fan", state);
-  assert.deepEqual(r.actions, {});
-  assert.equal(r.reply, "The fan can only be controlled from the mobile app.");
-  assert.equal(r.understood, true);
-});
-
 test("general control lights 1-3", () => {
   assert.deepEqual(act("turn on light 1"), { led1: true });
   assert.deepEqual(act("switch off light two"), { led2: false });

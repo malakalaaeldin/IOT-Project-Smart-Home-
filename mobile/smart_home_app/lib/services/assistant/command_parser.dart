@@ -1,7 +1,7 @@
 /// Offline, rule-based intent parser for the Calm Hills chat assistant.
 ///
 /// Handles command-style messages instantly with no network:
-///   "open the garage door", "close the clothes line", "turn on the fan",
+///   "open the garage door", "close the clothes line",
 ///   "turn on light 1 and light 3", "all lights off",
 ///   "silence the alarm", "is the garage open?", "status".
 ///
@@ -15,7 +15,6 @@ library;
 const commandKeys = <String>{
   'garageOpen',
   'windowOpen',
-  'fanOn',
   'led1',
   'led2',
   'led3',
@@ -102,7 +101,6 @@ List<String> _devicesOf(String c) {
       .hasMatch(c)) {
     add('windowOpen');
   }
-  if (RegExp(r'\b(fans?|ventilation|ventilator|air)\b').hasMatch(c)) add('fanOn');
 
   final allLights = RegExp(
     r'\b(all|every|everything|all the|whole house)\b.*\b(lights?|leds?|lamps?)\b|\b(lights?|leds?|lamps?)\b.*\b(everywhere|all)\b',
@@ -223,8 +221,6 @@ String describeActions(Map<String, bool> actions) {
         parts.add(v ? 'opening the garage' : 'closing the garage');
       case 'windowOpen':
         parts.add(v ? 'opening the clothes line' : 'closing the clothes line');
-      case 'fanOn':
-        parts.add(v ? 'turning the fan on' : 'turning the fan off');
       case 'autoMode':
         parts.add(v ? 'turning auto mode on' : 'turning auto mode off');
       case 'silenceBuzzer':
@@ -257,7 +253,6 @@ Map<String, dynamic> _section(Map<String, dynamic> s, String k) {
 String? answerQuestion(String text, Map<String, dynamic> state) {
   final garage = _section(state, 'garage');
   final window = _section(state, 'window');
-  final fan = _section(state, 'fan');
   final lights = _section(state, 'lights');
   final fire = _section(state, 'fire');
   final status = _section(state, 'status');
@@ -294,9 +289,6 @@ String? answerQuestion(String text, Map<String, dynamic> state) {
       .hasMatch(text)) {
     return 'The clothes line is ${openWord(window['open'])}.';
   }
-  if (RegExp(r'\b(fans?|ventilation)\b').hasMatch(text)) {
-    return 'The fan is ${fan['on'] == true ? 'on' : 'off'}.';
-  }
   if (RegExp(r'\b(lights?|lamps?|leds?)\b').hasMatch(text)) {
     return lightsSummary();
   }
@@ -308,7 +300,7 @@ String? answerQuestion(String text, Map<String, dynamic> state) {
   if (RegExp(r'\b(status|everything|house|home|report|going on)\b')
       .hasMatch(text)) {
     return 'Garage ${openWord(garage['open'])}, clothes line ${openWord(window['open'])}'
-        '${window['raining'] == true ? ' (raining)' : ''}, fan ${fan['on'] == true ? 'on' : 'off'}. '
+        '${window['raining'] == true ? ' (raining)' : ''}. '
         '${lightsSummary()} '
         '${fire['detected'] == true ? 'Fire detected!' : 'No fire.'}';
   }

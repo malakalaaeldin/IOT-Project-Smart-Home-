@@ -12,8 +12,8 @@ import 'live_value.dart';
 /// automation settings, schedules and history. Screens never touch Firebase.
 ///
 /// Data layout (/smartHome):
-///   commands/{garageOpen, windowOpen, fanOn, led1..4, autoMode, silenceBuzzer}  app -> ESP32
-///   garage, window (clothes line), fan, lights, fire, status                     ESP32 -> app
+///   commands/{garageOpen, windowOpen, led1..3, autoMode, silenceBuzzer}  app -> ESP32
+///   garage, window (clothes line), lights, fire, status                     ESP32 -> app
 ///   settings/{garageDetectCm, garageCloseDelaySec, clothesLineFollowsRain, historyIntervalSec}
 ///   schedules/{id} + scheduleIndex/m{utcMinute} = "key=1,key=0"                  app -> ESP32
 ///   history/{pushId}/{t, distanceCm, raining, fire, rssi, ...}                   ESP32 -> app

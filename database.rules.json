@@ -7,7 +7,6 @@
       "status":   { ".write": "auth != null" },
       "garage":   { ".write": "auth != null" },
       "window":   { ".write": "auth != null" },
-      "fan":      { ".write": "auth != null" },
       "lights":   { ".write": "auth != null" },
       "fire":     { ".write": "auth != null" },
       "voice":    { ".write": "auth != null" },

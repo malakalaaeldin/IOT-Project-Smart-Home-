@@ -41,13 +41,6 @@ class ModuleInfo {
     icon: Icons.local_fire_department_outlined,
     hardware: 'Flame sensor · buzzer',
   );
-  static const fan = ModuleInfo(
-    id: 'fan',
-    name: 'Fan',
-    owner: Team.fan,
-    icon: Icons.mode_fan_off_outlined,
-    hardware: 'Relay module',
-  );
   static const lights = ModuleInfo(
     id: 'lights',
     name: 'General control lights',
@@ -56,5 +49,5 @@ class ModuleInfo {
     hardware: '3 LEDs',
   );
 
-  static const all = [garage, clothesLine, fireAlarm, fan, lights];
+  static const all = [garage, clothesLine, fireAlarm, lights];
 }

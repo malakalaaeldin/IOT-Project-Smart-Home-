@@ -37,7 +37,7 @@ if (!KEY) {
   process.exit(1);
 }
 
-// Mirrors mobile/smart_home_app/lib/voice/llm_agent.dart, minus the fan (mobile-only).
+// Mirrors mobile/smart_home_app/lib/services/assistant/llm_agent.dart.
 const REPLY_SCHEMA = {
   type: "object",
   properties: {
@@ -48,7 +48,6 @@ const REPLY_SCHEMA = {
         properties: {
           key: {
             type: "string",
-            // No fanOn: the proxy serves the web dashboard, and the fan is mobile-only.
             enum: ["garageOpen", "windowOpen", "led1", "led2", "led3", "autoMode", "silenceBuzzer"],
           },
           value: { type: "boolean" },
@@ -65,7 +64,6 @@ const systemPrompt = (state) => `You are "Home", the voice assistant of the Calm
 You control devices by writing boolean commands. Allowed command keys:
 - garageOpen: true opens the garage door, false closes it
 - windowOpen: true opens the window/roof, false closes it (it closes by itself when it rains; do not open it while state.window.raining is true)
-There is also a fan, but it can only be controlled from the mobile app: if asked about the fan, say so and take no fan action.
 - led1, led2, led3: the three general control lights, "light 1", "light 2", "light 3" (there are no other lights)
 - autoMode: garage opens automatically from the ultrasonic sensor
 - silenceBuzzer: true silences the fire alarm buzzer

@@ -80,7 +80,6 @@ class HomeState {
     required this.garage,
     required this.clothesLine,
     required this.fire,
-    required this.fanOn,
     required this.lights,
   });
 
@@ -90,7 +89,6 @@ class HomeState {
   final GarageState garage;
   final ClothesLineState clothesLine;
   final FireState fire;
-  final bool fanOn;
 
   /// General control lights 1..3 (led1..led3) in order.
   final List<bool> lights;
@@ -109,7 +107,6 @@ class HomeState {
       garage: GarageState.fromMap(s('garage')),
       clothesLine: ClothesLineState.fromMap(s('window')),
       fire: FireState.fromMap(s('fire')),
-      fanOn: s('fan')['on'] == true,
       lights: [for (var i = 1; i <= 3; i++) lights['led$i'] == true],
     );
   }

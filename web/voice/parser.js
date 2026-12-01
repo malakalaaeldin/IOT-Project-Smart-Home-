@@ -5,9 +5,6 @@ export const COMMAND_KEYS = new Set([
   "garageOpen", "windowOpen", "led1", "led2", "led3", "autoMode", "silenceBuzzer",
 ]);
 
-// The fan is controlled from the mobile app only (the Dart parser handles it).
-const FAN = /\b(fans?|ventilation|ventilator)\b/;
-export const FAN_ONLY_ON_PHONE = "The fan can only be controlled from the mobile app.";
 
 // The three "general control lights".
 export const LIGHT_NAMES = { led1: "light 1", led2: "light 2", led3: "light 3" };
@@ -110,7 +107,6 @@ export function answerQuestion(text, state) {
       : `No rain right now. The clothes line is ${openWord(win.open)}.`;
   if (/\b(clothes ?lines?|washing lines?|laundry|clothes|windows?|roof)\b/.test(text))
     return `The clothes line is ${openWord(win.open)}.`;
-  if (FAN.test(text)) return FAN_ONLY_ON_PHONE;
   if (/\b(lights?|lamps?|leds?)\b/.test(text)) return lightsSummary();
   if (/\b(online|connected|esp|device|wifi)\b/.test(text))
     return status.online === true ? "The ESP32 is online." : "The ESP32 is offline.";
@@ -125,8 +121,6 @@ export function answerQuestion(text, state) {
 export function parseCommand(utterance, state = {}) {
   const text = stripWakeWord(utterance);
   if (!text) return { actions: {}, reply: "Yes? Tell me what to do.", understood: true };
-  if (FAN.test(text) && !/\b(lights?|garage|windows?|roof)\b/.test(text))
-    return { actions: {}, reply: FAN_ONLY_ON_PHONE, understood: true, confident: true };
 
   if (isQuestion(text) && !startsWithCommand(text)) {
     const answer = answerQuestion(text, state);
